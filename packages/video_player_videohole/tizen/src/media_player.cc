@@ -233,7 +233,8 @@ bool MediaPlayer::Pause() {
   if (ret != PLAYER_ERROR_NONE) {
     LOG_ERROR("[MediaPlayer] Unable to get player state.");
   }
-  // 未在 PLAYING（含直播误触发 pause）时视为成功，避免 Dart 侧 PlatformException。
+  // Treat pause as success when not PLAYING (e.g. live init) so Dart
+  // does not see a PlatformException.
   if (state == PLAYER_STATE_NONE || state == PLAYER_STATE_IDLE ||
       state != PLAYER_STATE_PLAYING) {
     LOG_INFO("[MediaPlayer] Player not playing; treat pause as no-op success.");
@@ -288,7 +289,8 @@ bool MediaPlayer::SetPlaybackSpeed(double speed) {
 bool MediaPlayer::SeekTo(int64_t position, SeekCompletedCallback callback) {
   LOG_INFO("[MediaPlayer] position: %lld.", position);
 
-  // 直播（含 HTTP 裸 TS）通常不可 seek：直接完成回调，勿走 player_set_play_position。
+  // Live streams (including progressive HTTP .ts) are typically not
+  // seekable; complete the callback without player_set_play_position.
   if (IsProgressiveLiveUri() || IsAdaptiveLive()) {
     LOG_INFO("[MediaPlayer] Skip seek on live stream.");
     if (callback) {
@@ -321,7 +323,8 @@ int64_t MediaPlayer::GetPosition() {
 }
 
 std::pair<int64_t, int64_t> MediaPlayer::GetDuration() {
-  // 裸 TS 等非 adaptive 直播：禁止调用 GetLiveDuration（adaptive API 可能 SIGSEGV）。
+  // Progressive (non-adaptive) live URIs must not call GetLiveDuration;
+  // the adaptive streaming API can SIGSEGV on plain MPEG-TS.
   if (IsProgressiveLiveUri()) {
     LOG_INFO("[MediaPlayer] Progressive live URI; use placeholder duration 1ms.");
     return std::make_pair(0, 1);

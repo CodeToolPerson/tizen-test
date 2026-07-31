@@ -470,13 +470,13 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
               _onRestoreDataSource != null) {
             play();
           } else if (value.isPlaying) {
-            // 未 play 时不要 pause，避免直播/初始化阶段 Pause failed。
+            // Avoid pause before play; live/init can report Pause failed.
             _applyPlayPause();
           }
           _durationTimer?.cancel();
           _durationTimer = _createDurationTimer();
         case VideoEventType.completed:
-          // 直播或占位 duration：不要 pause+seek，否则裸 TS 会 SeekTo/Pause failed。
+          // Live / placeholder duration: skip pause+seek (plain .ts fails).
           if (_looksLikeLiveOrOpenEnded) {
             value = value.copyWith(isPlaying: false, isCompleted: true);
             _timer?.cancel();
@@ -577,7 +577,8 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// has been sent to the platform, not when playback itself is totally
   /// finished.
   Future<void> play() async {
-    // duration≈0 或已在终点时不要 seek(0)：直播 MPEG-TS 常不可 seek。
+    // Do not seekTo(0) when duration is ~0 or at end; live MPEG-TS is
+    // often not seekable.
     final Duration end = value.duration.end;
     if (!_looksLikeLiveOrOpenEnded &&
         end > Duration.zero &&
@@ -588,7 +589,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     await _applyPlayPause();
   }
 
-  /// 直播 / 开环流启发式：极短 duration，或 URI 为 .ts /live/。
+  /// Heuristic for live / open-ended streams: tiny duration, or `.ts` / `/live/`.
   bool get _looksLikeLiveOrOpenEnded {
     final Duration end = value.duration.end;
     if (end <= const Duration(milliseconds: 1)) {

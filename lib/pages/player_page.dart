@@ -182,7 +182,6 @@ class _PlayerPageState extends State<PlayerPage> {
         title: const Text('流信息'),
         content: SelectableText(
           [
-            'backend: video_player_videohole (fork · TS fix)',
             '标题: ${widget.title}',
             'URL: ${widget.url}',
             if (c != null && c.value.isInitialized) ...[

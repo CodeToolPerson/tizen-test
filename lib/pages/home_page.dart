@@ -11,7 +11,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const _defaultUrl = 'https://cf.network-max.online/live/2a305d32bfb4/38003fb8dd/483974.ts';
+  //  直播测试：https://cf.network-max.online/live/2a305d32bfb4/38003fb8dd/483974.ts
+  //  电影测试：https://cf.network-max.online/movie/2a305d32bfb4/38003fb8dd/372030.mkv
+  static const _defaultUrl = 'https://cf.network-max.online/movie/2a305d32bfb4/38003fb8dd/372030.mkv';
 
   final _urlController = TextEditingController(text: _defaultUrl);
 

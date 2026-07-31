@@ -1,8 +1,8 @@
 name: video_player_videohole
-description: "本地 fork：补 HTTP 裸 TS/直播 duration=0 误 seek 问题（基于 0.5.9）。"
+description: Flutter plugin for displaying inline video on Tizen TV devices.
 homepage: https://github.com/flutter-tizen/plugins
 repository: https://github.com/flutter-tizen/plugins/tree/master/packages/video_player_videohole
-version: 0.5.9+tivimagic.2
+version: 0.5.9
 
 environment:
   sdk: ">=3.1.0 <4.0.0"
