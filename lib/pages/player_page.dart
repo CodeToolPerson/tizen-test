@@ -1,316 +1,201 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:get/get.dart';
 
+/// 全屏播放页：对照基线 video_player_tizen。
 class PlayerPage extends StatefulWidget {
+  const PlayerPage({super.key, required this.title, required this.url});
+
   final String title;
   final String url;
-  final dynamic channel;
-
-  const PlayerPage({super.key, required this.title, required this.url, this.channel});
 
   @override
   State<PlayerPage> createState() => _PlayerPageState();
 }
 
 class _PlayerPageState extends State<PlayerPage> {
-  VideoPlayerController? _videoPlayerController;
-  bool _isInitialized = false;
-  String? _errorMessage;
+  VideoPlayerController? _controller;
+  bool _ready = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _initializePlayer();
+    _start();
   }
 
-  Future<void> _initializePlayer() async {
+  Future<void> _start() async {
+    setState(() {
+      _ready = false;
+      _error = null;
+    });
     try {
-      setState(() {
-        _isInitialized = false;
-        _errorMessage = null;
-      });
-
       if (widget.url.startsWith('rtp://')) {
-        throw Exception('RTP 流媒体暂不支持，请使用 HTTP/HTTPS 流媒体源');
+        throw Exception('RTP 暂不支持，请用 HTTP/HTTPS');
       }
-
-      await _initializeVideoPlayer();
-
-      if (mounted) {
-        setState(() {
-          _isInitialized = true;
-          _errorMessage = null;
-        });
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(widget.url),
+        httpHeaders: const {
+          'User-Agent': 'Mozilla/5.0 (SMART-TV; Tizen) AppleWebKit/537.36',
+        },
+      );
+      _controller = controller;
+      controller.addListener(_onPlayerTick);
+      await controller.initialize().timeout(
+        const Duration(seconds: 30),
+        onTimeout: () => throw Exception('初始化超时（30s）'),
+      );
+      await controller.play();
+      if (!mounted) return;
+      if (controller.value.hasError) {
+        setState(() => _error = controller.value.errorDescription ?? '播放器报错');
+        return;
       }
-
-      print('播放器初始化成功: ${widget.title}');
+      setState(() => _ready = true);
     } catch (e) {
-      print('播放器初始化失败: $e');
-      if (mounted) {
-        setState(() {
-          _errorMessage = e.toString();
-          _isInitialized = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() => _error = e.toString());
     }
   }
 
-  Future<void> _initializeVideoPlayer() async {
-    _videoPlayerController = VideoPlayerController.networkUrl(
-      Uri.parse(widget.url),
-      httpHeaders: {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'},
-    );
-
-    await _videoPlayerController!.initialize().timeout(
-      const Duration(seconds: 10),
-      onTimeout: () {
-        throw Exception('播放器初始化超时');
-      },
-    );
-
-    await _videoPlayerController!.play();
+  void _onPlayerTick() {
+    if (!mounted) return;
+    final c = _controller;
+    if (c != null && c.value.hasError && _error == null) {
+      setState(() => _error = c.value.errorDescription ?? '播放器报错');
+      return;
+    }
+    setState(() {});
   }
 
-  void _retryPlayback() {
-    _disposeControllers();
-    _initializePlayer();
+  Future<void> _togglePlayPause() async {
+    final c = _controller;
+    if (c == null) return;
+    try {
+      if (c.value.isPlaying) {
+        await c.pause();
+      } else {
+        await c.play();
+      }
+    } catch (_) {}
+    if (mounted) setState(() {});
   }
 
-  void _disposeControllers() {
-    _videoPlayerController?.dispose();
-    _videoPlayerController = null;
+  void _retry() {
+    _controller?.removeListener(_onPlayerTick);
+    _controller?.dispose();
+    _controller = null;
+    _start();
   }
 
   @override
   void dispose() {
-    _disposeControllers();
+    _controller?.removeListener(_onPlayerTick);
+    _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       appBar: AppBar(
-        title: Text(widget.title),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        title: Text(widget.title),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _retryPlayback, tooltip: '重试'),
-          IconButton(icon: const Icon(Icons.info_outline), onPressed: _showStreamInfo, tooltip: '流信息'),
+          IconButton(onPressed: _retry, icon: const Icon(Icons.refresh), tooltip: '重试'),
+          IconButton(onPressed: _showInfo, icon: const Icon(Icons.info_outline), tooltip: '流信息'),
         ],
       ),
-      body: Container(color: Colors.black, child: _buildPlayerContent()),
+      body: _buildBody(),
     );
   }
 
-  Widget _buildPlayerContent() {
-    if (_errorMessage != null) {
+  Widget _buildBody() {
+    if (_error != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 64),
-            const SizedBox(height: 16),
-            const Text(
-              '播放失败',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _errorMessage!,
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 8,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: _retryPlayback,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('重试'),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => Get.back(),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('返回'),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white),
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red, size: 64),
+              const SizedBox(height: 16),
+              Text(_error!, style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              FilledButton(onPressed: _retry, child: const Text('重试')),
+            ],
+          ),
         ),
       );
     }
 
-    if (!_isInitialized || _videoPlayerController == null) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(color: Colors.white),
-            SizedBox(height: 16),
-            Text('正在初始化播放器...', style: TextStyle(color: Colors.white, fontSize: 16)),
-          ],
-        ),
-      );
+    if (!_ready || _controller == null) {
+      return const Center(child: CircularProgressIndicator(color: Colors.white));
     }
 
+    final c = _controller!;
+    final ratio = c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio;
     return Stack(
       children: [
         Center(
           child: AspectRatio(
-            aspectRatio: _videoPlayerController!.value.aspectRatio,
-            child: VideoPlayer(_videoPlayerController!),
+            aspectRatio: ratio,
+            child: VideoPlayer(c),
           ),
         ),
-        _buildVideoControls(),
-
-        if (widget.channel != null) Positioned(left: 16, bottom: 120, right: 16, child: _buildChannelInfo()),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: ColoredBox(
+            color: Colors.black54,
+            child: Row(
+              children: [
+                IconButton(
+                  autofocus: true,
+                  color: Colors.white,
+                  icon: Icon(c.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                  onPressed: _togglePlayPause,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Text(
+                    '${c.value.size.width.toInt()}×${c.value.size.height.toInt()}'
+                    '${c.value.isBuffering ? ' · buffering' : ''}',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildVideoControls() {
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: Container(
-        color: Colors.black.withValues(alpha: 0.5),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            IconButton(
-              icon: Icon(
-                _videoPlayerController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                color: Colors.white,
-              ),
-              onPressed: () {
-                if (mounted) {
-                  setState(() {
-                    _videoPlayerController!.value.isPlaying
-                        ? _videoPlayerController!.pause()
-                        : _videoPlayerController!.play();
-                  });
-                }
-              },
-            ),
-            Expanded(
-              child: VideoProgressIndicator(
-                _videoPlayerController!,
-                allowScrubbing: true,
-                colors: const VideoProgressColors(
-                  playedColor: Colors.red,
-                  bufferedColor: Colors.white54,
-                  backgroundColor: Colors.white24,
-                ),
-              ),
-            ),
-            IconButton(
-              icon: Icon(
-                _videoPlayerController!.value.volume > 0 ? Icons.volume_up : Icons.volume_off,
-                color: Colors.white,
-              ),
-              onPressed: () {
-                if (mounted) {
-                  setState(() {
-                    _videoPlayerController!.setVolume(
-                      _videoPlayerController!.value.volume > 0 ? 0 : 1,
-                    );
-                  });
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.fullscreen, color: Colors.white),
-              onPressed: () {
-                // 全屏功能可以后续实现
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChannelInfo() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(8)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            widget.channel.tvgName,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text('${widget.channel.groupTitle} • ${widget.channel.definition ?? '未知'}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
-        ],
-      ),
-    );
-  }
-
-  void _showStreamInfo() {
-    showDialog(
+  void _showInfo() {
+    final c = _controller;
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('流信息'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _infoRow('频道名称', widget.channel?.tvgName ?? '未知'),
-              _infoRow('分组', widget.channel?.groupTitle ?? '未知'),
-              _infoRow('清晰度', widget.channel?.definition ?? '未知'),
-              _infoRow('支持回看', widget.channel?.hasCatchup == true ? '是' : '否'),
-              const SizedBox(height: 16),
-              const Text('播放地址:', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(4)),
-                child: Text(widget.url, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-              ),
-              if (widget.channel?.catchupSource != null) ...[
-                const SizedBox(height: 16),
-                const Text('回看地址:', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(4)),
-                  child: Text(widget.channel!.catchupSource!, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-                ),
-              ],
+        content: SelectableText(
+          [
+            'backend: video_player_tizen',
+            '标题: ${widget.title}',
+            'URL: ${widget.url}',
+            if (c != null && c.value.isInitialized) ...[
+              '分辨率: ${c.value.size.width.toInt()}×${c.value.size.height.toInt()}',
+              '时长: ${c.value.duration}',
+              '播放中: ${c.value.isPlaying}',
+              '缓冲中: ${c.value.isBuffering}',
+              if (c.value.hasError) '错误: ${c.value.errorDescription}',
             ],
-          ),
+          ].join('\n'),
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭'))],
-      ),
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text('$label:', style: const TextStyle(fontWeight: FontWeight.bold)),
-          ),
-          Expanded(child: Text(value)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('关闭')),
         ],
       ),
     );
