@@ -1,6 +1,6 @@
 # Tizen Player Test
 
-当前播放后端：`video_player_videohole`。
+当前使用本地 fork 基线：`packages/video_player_videohole`（upstream 0.5.9）。
 
 ## 跑真机（Profile）
 

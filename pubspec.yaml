@@ -13,8 +13,9 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   flutter_tizen: ^0.2.7
-  # 与官方 video_player 不兼容；用于验证 video plane 性能。
-  video_player_videohole: ^0.5.9
+  # 本地 fork 基线（尚未包含 TS 补丁）。
+  video_player_videohole:
+    path: packages/video_player_videohole
 
 dev_dependencies:
   flutter_test:

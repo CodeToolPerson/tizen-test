@@ -43,7 +43,7 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
-                'backend: video_player_videohole',
+                'backend: videohole(fork)',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white70),
               ),
             ),
