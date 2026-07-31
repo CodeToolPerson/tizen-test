@@ -13,8 +13,8 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   flutter_tizen: ^0.2.7
-  video_player: ^2.10.1
-  video_player_tizen: ^2.5.8
+  # 与官方 video_player 不兼容；用于验证 video plane 性能。
+  video_player_videohole: ^0.5.9
 
 dev_dependencies:
   flutter_test:

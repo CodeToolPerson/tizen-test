@@ -1,6 +1,6 @@
 # Tizen Player Test
 
-精简为自定义 URL 播放测试（基线：`video_player` + `video_player_tizen`）。
+当前播放后端：`video_player_videohole`。
 
 ## 跑真机（Profile）
 

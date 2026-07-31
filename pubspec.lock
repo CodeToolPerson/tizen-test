@@ -91,11 +91,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.7"
-  flutter_web_plugins:
-    dependency: transitive
-    description: flutter
-    source: sdk
-    version: "0.0.0"
   html:
     dependency: transitive
     description:
@@ -237,54 +232,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
-  video_player:
+  video_player_videohole:
     dependency: "direct main"
     description:
-      name: video_player
-      sha256: "096bc28ce10d131be80dfb00c223024eb0fba301315a406728ab43dd99c45bdf"
+      name: video_player_videohole
+      sha256: "3638658ec6f3169dc631cbf4754f3e1b8fed83c109b3e757fe7d067963c4a0d2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.10.1"
-  video_player_android:
-    dependency: transitive
-    description:
-      name: video_player_android
-      sha256: ee4fd520b0cafa02e4a867a0f882092e727cdaa1a2d24762171e787f8a502b0a
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.9.1"
-  video_player_avfoundation:
-    dependency: transitive
-    description:
-      name: video_player_avfoundation
-      sha256: d1eb970495a76abb35e5fa93ee3c58bd76fb6839e2ddf2fbb636674f2b971dd4
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.8.9"
-  video_player_platform_interface:
-    dependency: transitive
-    description:
-      name: video_player_platform_interface
-      sha256: "57c5d73173f76d801129d0531c2774052c5a7c11ccb962f1830630decd9f24ec"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.6.0"
-  video_player_tizen:
-    dependency: "direct main"
-    description:
-      name: video_player_tizen
-      sha256: f629713b3a901965e04a4ab3f94988f94f0a6224d412ce416c396e148314b8d0
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.5.8"
-  video_player_web:
-    dependency: transitive
-    description:
-      name: video_player_web
-      sha256: "9f3c00be2ef9b76a95d94ac5119fb843dca6f2c69e6c9968f6f2b6c9e7afbdeb"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.0"
+    version: "0.5.9"
   vm_service:
     dependency: transitive
     description:
@@ -293,14 +248,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.0.2"
-  web:
-    dependency: transitive
-    description:
-      name: web
-      sha256: "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.1.1"
 sdks:
   dart: ">=3.10.0-0 <4.0.0"
-  flutter: ">=3.35.0"
+  flutter: ">=3.18.0-18.0.pre.54"

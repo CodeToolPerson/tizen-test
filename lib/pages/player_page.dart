@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+import 'package:video_player_videohole/video_player.dart';
 
-/// 全屏播放页：对照基线 video_player_tizen。
+/// 全屏播放页：video_player_videohole。
 class PlayerPage extends StatefulWidget {
   const PlayerPage({super.key, required this.title, required this.url});
 
@@ -32,8 +32,8 @@ class _PlayerPageState extends State<PlayerPage> {
       if (widget.url.startsWith('rtp://')) {
         throw Exception('RTP 暂不支持，请用 HTTP/HTTPS');
       }
-      final controller = VideoPlayerController.networkUrl(
-        Uri.parse(widget.url),
+      final controller = VideoPlayerController.network(
+        widget.url,
         httpHeaders: const {
           'User-Agent': 'Mozilla/5.0 (SMART-TV; Tizen) AppleWebKit/537.36',
         },
@@ -182,7 +182,7 @@ class _PlayerPageState extends State<PlayerPage> {
         title: const Text('流信息'),
         content: SelectableText(
           [
-            'backend: video_player_tizen',
+            'backend: video_player_videohole',
             '标题: ${widget.title}',
             'URL: ${widget.url}',
             if (c != null && c.value.isInitialized) ...[
