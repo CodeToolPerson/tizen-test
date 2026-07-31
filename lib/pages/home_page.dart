@@ -42,10 +42,7 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Text(
-                'backend: videohole(fork)',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white70),
-              ),
+              child: Text('backend: videohole(fork)', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white70)),
             ),
           ),
         ],
@@ -66,12 +63,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
-                autofocus: true,
-                onPressed: _play,
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('播放'),
-              ),
+              child: FilledButton.icon(autofocus: true, onPressed: _play, icon: const Icon(Icons.play_arrow), label: const Text('播放')),
             ),
           ],
         ),

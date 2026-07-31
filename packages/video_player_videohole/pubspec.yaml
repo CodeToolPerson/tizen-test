@@ -1,8 +1,8 @@
 name: video_player_videohole
-description: "本地 fork 基线（基于 upstream 0.5.9，未改逻辑）。"
+description: "本地 fork：补 HTTP 裸 TS/直播 duration=0 误 seek 问题（基于 0.5.9）。"
 homepage: https://github.com/flutter-tizen/plugins
 repository: https://github.com/flutter-tizen/plugins/tree/master/packages/video_player_videohole
-version: 0.5.9+tivimagic.0
+version: 0.5.9+tivimagic.2
 
 environment:
   sdk: ">=3.1.0 <4.0.0"

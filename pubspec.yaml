@@ -2,7 +2,7 @@ name: tizentest
 description: "Tizen TV 播放器对比测试。"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+1
 
 environment:
   sdk: ^3.9.2
@@ -13,7 +13,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   flutter_tizen: ^0.2.7
-  # 本地 fork 基线（尚未包含 TS 补丁）。
+  # 本地 fork：含 HTTP 裸 TS / 直播 duration·seek 修复。
   video_player_videohole:
     path: packages/video_player_videohole
 
