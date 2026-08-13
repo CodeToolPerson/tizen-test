@@ -13,9 +13,9 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   flutter_tizen: ^0.2.7
-  # 本地 fork：含 HTTP 裸 TS / 直播 duration·seek 修复。
+  # 独立仓库 fork（与本仓同级）：../video_player_videohole
   video_player_videohole:
-    path: packages/video_player_videohole
+    path: ../video_player_videohole
 
 dev_dependencies:
   flutter_test:

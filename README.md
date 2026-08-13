@@ -1,8 +1,8 @@
 # Tizen Player Test
 
-当前使用本地 fork：`packages/video_player_videohole`（基于 0.5.9）。
+当前依赖兄弟目录 fork：`../video_player_videohole`（基于 upstream 0.5.9 + TS 直播修复）。
 
-补丁要点：裸 HTTP `.ts` / `/live/` 按直播处理；duration=0 占位；跳过误 `seek`/`pause`。
+开 GitHub 仓后可改为 `git:` 依赖；提上游 PR 请另 fork `flutter-tizen/plugins`。
 
 默认 URL 为 XC `.ts` 直链；也可改成 HLS 对照。
 

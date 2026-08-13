@@ -235,7 +235,7 @@ packages:
   video_player_videohole:
     dependency: "direct main"
     description:
-      path: "packages/video_player_videohole"
+      path: "../video_player_videohole"
       relative: true
     source: path
     version: "0.5.9"
