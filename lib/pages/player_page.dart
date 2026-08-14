@@ -40,17 +40,22 @@ class _PlayerPageState extends State<PlayerPage> {
       );
       _controller = controller;
       controller.addListener(_onPlayerTick);
-      await controller.initialize().timeout(
-        const Duration(seconds: 30),
-        onTimeout: () => throw Exception('初始化超时（30s）'),
-      );
-      await controller.play();
-      if (!mounted) return;
-      if (controller.value.hasError) {
-        setState(() => _error = controller.value.errorDescription ?? '播放器报错');
-        return;
-      }
-      setState(() => _ready = true);
+      // 与官方 example 一致：先 play() 置 isPlaying，再等 initialize 完成。
+      // 对方认为 await initialize() 后再 play() 会误走 pause 分支。
+      controller.initialize().then((_) {
+        if (!mounted) return;
+        if (controller.value.hasError) {
+          setState(() {
+            _error = controller.value.errorDescription ?? '播放器报错';
+          });
+          return;
+        }
+        setState(() => _ready = true);
+      }).catchError((Object e) {
+        if (!mounted) return;
+        setState(() => _error = e.toString());
+      });
+      controller.play();
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
